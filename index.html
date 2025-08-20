@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор риска взлома без 2FA - Контур.ID</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #fff, #ccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #FFC107, #F44336);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 14px;
+            color: #000;
+            text-shadow: 0 0 3px rgba(255,255,255,0.8);
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #fff;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            margin-right: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .checkbox.checked {
+            background: #fff;
+            border-color: #fff;
+        }
+        
+        .checkbox.checked::after {
+            content: '✓';
+            color: #000;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .checkbox-content {
+            flex: 1;
+        }
+        
+        .checkbox-label {
+            font-size: 16px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            line-height: 1.4;
+        }
+        
+        .checkbox-stat {
+            font-size: 12px;
+            color: #aaa;
+            font-style: italic;
+        }
+        
+        .results {
+            margin-top: 40px;
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .risk-percentage {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .risk-label {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+        
+        .damage-estimate {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .calculation-details {
+            font-size: 14px;
+            color: #aaa;
+            margin-top: 20px;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .cta-button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: linear-gradient(45deg, #fff, #ccc);
+            color: #000;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
+        }
+        
+        .low { color: #4CAF50; }
+        .medium { color: #FFC107; }
+        .high { color: #F44336; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">Контур.ID (Эгида.ID)</div>
+            <div class="subtitle">Калькулятор риска взлома без двухфакторной аутентификации</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+                <div class="progress-text" id="progressText">Риск: 15%</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">🌐 Корпоративные системы без 2FA</div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="8" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">VPN доступ</div>
+                    <div class="checkbox-stat">По статистике 35% взломов происходит через незащищенные VPN подключения</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="12" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Удаленный рабочий стол (RDP)</div>
+                    <div class="checkbox-stat">42% успешных атак на организации используют RDP без дополнительной защиты</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="10" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Корпоративная почта (OWA/ActiveSync)</div>
+                    <div class="checkbox-stat">38% кибератак начинается с компрометации корпоративной почты</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="6" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Active Directory (AD FS/LDAP)</div>
+                    <div class="checkbox-stat">Компрометация AD затрагивает в среднем 78% корпоративных ресурсов</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="7" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">SSH доступ к серверам</div>
+                    <div class="checkbox-stat">20% атак на серверы происходит через брутфорс SSH подключений</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="5" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Вход в Windows (WinLogon)</div>
+                    <div class="checkbox-stat">Локальные атаки составляют 15% от общего числа инцидентов ИБ</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">🏢 Факторы риска организации</div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="5" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Отсутствует регулярное обучение сотрудников по ИБ</div>
+                    <div class="checkbox-stat">95% успешных кибератак связано с человеческим фактором</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="4" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Используются простые пароли (менее 12 символов)</div>
+                    <div class="checkbox-stat">80% взломов происходит из-за слабых или украденных паролей</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="6" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Более 50% сотрудников работают удаленно</div>
+                    <div class="checkbox-stat">Удаленная работа увеличивает риски на 27% по сравнению с офисной</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="3" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Используются личные устройства для работы (BYOD)</div>
+                    <div class="checkbox-stat">68% организаций с BYOD сталкивались с утечками данных</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="4" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Отсутствует централизованный мониторинг ИБ</div>
+                    <div class="checkbox-stat">Среднее время обнаружения атаки без мониторинга: 287 дней</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">🏭 Отраслевые риски</div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="8" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Финансовые услуги</div>
+                    <div class="checkbox-stat">Самая атакуемая отрасль - 23% всех кибератак направлено на финсектор</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="6" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Медицина и фармацевтика</div>
+                    <div class="checkbox-stat">Средняя стоимость утечки медицинских данных: 45 млн руб.</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="5" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Производство и промышленность</div>
+                    <div class="checkbox-stat">47% атак на критически важную инфраструктуру в 2024 году</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="4" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Ритейл и e-commerce</div>
+                    <div class="checkbox-stat">Средние потери от одной атаки: 18 млн руб.</div>
+                </div>
+            </div>
+            
+            <div class="checkbox-item">
+                <div class="checkbox" data-risk="3" onclick="toggleCheckbox(this)"></div>
+                <div class="checkbox-content">
+                    <div class="checkbox-label">Образование и наука</div>
+                    <div class="checkbox-stat">13% увеличение атак на образовательные учреждения в 2024</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="risk-percentage" id="riskPercentage">15%</div>
+            <div class="risk-label" id="riskLabel">Низкий риск</div>
+            <div class="damage-estimate" id="damageEstimate">Потенциальный ущерб: 2.8 млн руб./год</div>
+            
+            <div class="calculation-details">
+                <strong>Как рассчитывается риск:</strong><br>
+                • Базовый риск организации: 15%<br>
+                • Незащищенные системы: +0-42%<br>
+                • Факторы риска организации: +0-22%<br>
+                • Отраслевой коэффициент: +0-8%<br><br>
+                
+                <strong>Расчет финансового ущерба:</strong><br>
+                Средний ущерб = 20 млн руб. × (Риск/100) × 0.7<br>
+                <em>Основано на статистике: российские компании теряют в среднем 20 млн руб./год от кибератак</em>
+            </div>
+            
+            <button class="cta-button" onclick="showContactInfo()">
+                Защитить организацию с Контур.ID
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let baseRisk = 15;
+        let currentRisk = baseRisk;
+
+        function toggleCheckbox(element) {
+            element.classList.toggle('checked');
+            calculateRisk();
+        }
+
+        function calculateRisk() {
+            let totalRisk = baseRisk;
+            const checkedBoxes = document.querySelectorAll('.checkbox.checked');
+            
+            checkedBoxes.forEach(box => {
+                totalRisk += parseInt(box.dataset.risk);
+            });
+
+            // Ограничиваем максимальный риск
+            totalRisk = Math.min(totalRisk, 87);
+            currentRisk = totalRisk;
+
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const riskPercentage = document.getElementById('riskPercentage');
+            const riskLabel = document.getElementById('riskLabel');
+            const damageEstimate = document.getElementById('damageEstimate');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+
+            riskPercentage.textContent = currentRisk + '%';
+            progressBar.style.width = currentRisk + '%';
+            progressText.textContent = 'Риск: ' + currentRisk + '%';
+
+            // Определяем уровень риска и цвет
+            let riskClass, riskText;
+            if (currentRisk <= 30) {
+                riskClass = 'low';
+                riskText = 'Низкий риск';
+            } else if (currentRisk <= 60) {
+                riskClass = 'medium';
+                riskText = 'Средний риск';
+            } else {
+                riskClass = 'high';
+                riskText = 'Высокий риск';
+            }
+
+            riskPercentage.className = riskClass;
+            riskLabel.textContent = riskText;
+            riskLabel.className = 'risk-label ' + riskClass;
+
+            // Расчет финансового ущерба
+            const baseDamage = 20; // млн руб.
+            const estimatedDamage = (baseDamage * (currentRisk / 100) * 0.7).toFixed(1);
+            damageEstimate.innerHTML = `Потенциальный ущерб: <strong>${estimatedDamage} млн руб./год</strong>`;
+        }
+
+        function showContactInfo() {
+            alert('Свяжитесь с нами:\n\n📧 info@kontur.ru\n📞 8 (800) 250-22-99\n🌐 www.kontur.ru\n\nКонтур.ID защитит все ваши корпоративные системы с помощью двухфакторной аутентификации!');
+        }
+
+        // Инициализация
+        updateDisplay();
+    </script>
+</body>
+</html>
